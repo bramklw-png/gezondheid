@@ -11,6 +11,7 @@
 :root{color-scheme:light;--page:#f8c6d3;--bg:#fff;--ink:#221a1d;--soft:#6b5a60;--tint:#fdecf1;--line:#eedbe1;--red:#b53a08;--lijn:#f15a1a;--btn:#ff7a3d;--roze:#f6a9bd}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
+html{overscroll-behavior-x:none}
 body{margin:0;background:var(--page);color:var(--ink);font:500 16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,.big{font-family:Manrope,system-ui,sans-serif;line-height:1.15;letter-spacing:-.02em;margin:0;font-weight:800;text-wrap:balance}
 h1{font-size:clamp(28px,3.4vw,38px)}h2{font-size:20px}h3{font-size:17px}
@@ -453,6 +454,14 @@ const datum=id=>$(id).dataset.zelf&&$(id).value||nu(),rad=n=>{const e=document.q
 const kop=()=>{$('d-kop').textContent=$('doel-id').value?'Doel wijzigen':'Doel toevoegen';$('s-kop').textContent=$('schema-id').value?'Training wijzigen':'Training in schema zetten'};
 const zonderId=({id,...x})=>x,verwijder=(col,lijst,id,t)=>{const o=lijst.find(x=>x.id===id);if(o)weg(`/${col}/${id}`).then(ok=>ok&&toast(t,()=>zet(`/${col}/${id}`,zonderId(o))))},uitDag=(k,veld,id,t)=>{const o=dag(k)[veld]?.[id];if(o)pDag(k,{[veld]:{[id]:null}}).then(ok=>ok&&toast(t,()=>pDag(k,{[veld]:{[id]:o}})))};
 const naar=t=>{location.hash=t};
+// vegen tussen tabbladen
+{let g=null;const rust=matchMedia('(prefers-reduced-motion:reduce)'),vak=()=>$('t-'+tab),buur=d=>TABS[TABS.findIndex(t=>t[0]===tab)+d]?.[0];
+const mag=e=>{if(e.touches.length!==1||!$('workout').hidden||document.querySelector('dialog[open]')||(window.visualViewport?.scale||1)>1.05)return false;const x=e.touches[0].clientX;if(x<22||x>innerWidth-22)return false;const t=e.target;if(t.closest('nav,#toast')||(t===document.activeElement&&t.matches('input,textarea,select')))return false;for(let n=t;n&&n!==document.body;n=n.parentElement)if(n.scrollWidth>n.clientWidth+4&&/auto|scroll/.test(getComputedStyle(n).overflowX))return false;return true};
+const terug=()=>{const v=g?.v;if(!v)return;const van=v.style.transform;v.style.transform='';if(van&&!rust.matches)v.animate([{transform:van},{transform:'none'}],{duration:200,easing:'ease-out'})};
+document.addEventListener('touchstart',e=>{if(g){terug();g=null}if(mag(e))g={x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now(),v:null,dx:0}},{passive:true});
+document.addEventListener('touchmove',e=>{if(!g)return;if(e.touches.length!==1){terug();g=null;return}const dx=e.touches[0].clientX-g.x,dy=e.touches[0].clientY-g.y;if(!g.v){if(Math.abs(dx)<10&&Math.abs(dy)<10)return;if(Math.abs(dx)<Math.abs(dy)*1.4){g=null;return}g.v=vak()}if(e.cancelable)e.preventDefault();g.dx=dx;if(!rust.matches)g.v.style.transform=`translateX(${dx*(buur(dx<0?1:-1)?.8:.2)}px)`},{passive:false});
+document.addEventListener('touchend',()=>{if(!g?.v){g=null;return}const{dx,t,v}=g,d=dx<0?1:-1,n=buur(d),snel=Math.abs(dx)>40&&Date.now()-t<300;if(n&&(snel||Math.abs(dx)>Math.min(110,innerWidth*.28))){v.style.transform='';g=null;document.activeElement?.blur?.();addEventListener('hashchange',()=>{if(!rust.matches)vak().animate([{transform:`translateX(${d*60}%)`,opacity:.3},{transform:'none',opacity:1}],{duration:260,easing:'cubic-bezier(.2,.8,.3,1)'})},{once:true});naar(n)}else{terug();g=null}});
+document.addEventListener('touchcancel',()=>{terug();g=null})}
 const zetEten=x=>{for(const k of['kh','ei','ve','gr'])if(x[k]!=null){eZelf.add(k);$('eten-'+k).checked=!!x[k]}eetBord()};
 const A={eetmoment(b){naar('voeding');setTimeout(()=>{$('eten-moment').value=b.dataset.m;eetBord();$('eten-naam').focus()},60)},
  wijzigeten(b){const x=dag(b.dataset.k).eten?.[b.dataset.id];if(!x)return;eZelf.clear();vul('eten-id',b.dataset.id);vul('eten-oud',b.dataset.k);$('eten-datum').value=b.dataset.k;$('eten-datum').dataset.zelf=1;vul('eten-naam',x.naam);vul('eten-moment',x.moment);$('eten-genoten').checked=!!x.genoten;zetEten(x);$('f-eten').scrollIntoView({block:'center'})},
