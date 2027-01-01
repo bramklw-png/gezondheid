@@ -1,0 +1,20 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/motivatie.mjs": {
+      "experimentalTriggers": [{ "type": "schedule/v1beta" }]
+    }
+  },
+  "schedules": {
+    "motivatie-dinsdag-donderdag": {
+      "schedule": "26 5 * * 2,4",
+      "timezone": "Europe/Amsterdam",
+      "function": "api/motivatie"
+    },
+    "motivatie-andere-dagen": {
+      "schedule": "56 7 * * 0,1,3,5,6",
+      "timezone": "Europe/Amsterdam",
+      "function": "api/motivatie"
+    }
+  }
+}
